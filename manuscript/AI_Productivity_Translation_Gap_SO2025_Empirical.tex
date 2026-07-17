@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\setstretch{1.12}
+\setlist[itemize]{leftmargin=1.5em}
+\setlist[enumerate]{leftmargin=1.5em}
+
+\title{\textbf{When AI Helps the Developer More Than the Team: Evidence from the 2025 Stack Overflow Developer Survey}}
+\author{Nguyen Duy Trong Nhan\\
+University of Information Technology, Ho Chi Minh City, Vietnam\\
+Vietnam National University, Ho Chi Minh City, Vietnam\\
+250104048@grad.uit.edu.vn}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper measures a simple but consequential mismatch in AI-assisted software work: developers rate AI agents much higher for helping their own work than for improving collaboration in their teams. I call this mismatch the \textit{AI productivity translation gap}. Using public microdata from the 2025 Stack Overflow Developer Survey, I analyze 9,875 respondents who reported using AI agents at work and 8,652 strict complete cases with all three individual productivity items and the collaboration item available. The mean individual productivity score is 3.94 on a five-point Likert scale, while the mean collaboration impact score is 2.70. The average gap is 1.25 Likert points, and 43.6\% of complete cases fall into a \textit{wide-gap} category: high reported individual productivity, but no matching improvement in team collaboration. The paired difference is large ($z \approx 108.99$, Cohen's $d_z = 1.17$, $p < 0.001$), and the pattern remains among professional developers, among respondents using agents for software engineering, and under alternative gap definitions. Regression results are more modest. Frequent AI-agent use, ``almost right but not quite'' AI solutions, and larger cloud/container/IaC toolchains are associated with wider gaps, but the low $R^2$ values mean these predictors explain only a small share of respondent-level variation. The paper therefore stops short of claiming an effect on delivery performance. It shows a perceived productivity-collaboration gap and argues that stronger claims require delivery-log or DORA-style evidence.
+\end{abstract}
+
+\noindent\textbf{Keywords:} AI agents; AI coding assistants; developer productivity; team collaboration; DevOps; Stack Overflow Developer Survey; productivity translation gap.
+
+\section{Introduction}
+
+AI coding assistants and AI agents have rapidly moved from experimental tools to everyday infrastructure in software development. Their most visible promise is speed: they can suggest code, write tests, explain errors, generate documentation, summarize changes, and automate repetitive development tasks. However, software delivery is not only a matter of how fast code is produced. Value is created when code is understood, reviewed, tested, integrated, deployed, monitored, and maintained.
+
+The starting point is a practical tension many teams already recognize. A developer can feel faster with AI, but the team may still be waiting on review, shared context, testing, or deployment routines. The Stack Overflow data used here does not directly measure those downstream activities, so I treat them as possible mechanisms rather than observed outcomes. The empirical question is narrower: do developers who use AI agents report the same level of improvement for team collaboration that they report for their own work?
+
+The term \textit{AI productivity translation gap} names this difference. In the empirical analysis, the gap is deliberately narrow: individual productivity score minus team collaboration impact. A large value does not prove that delivery performance suffered. It says something more limited, but still useful: developers are seeing the tool help them personally before they see the same benefit in how the team works together.
+
+The contribution is correspondingly modest. The paper defines a measurable gap, reconstructs the relevant Likert items from public survey microdata, and shows that the gap remains visible after several basic robustness checks. It also points toward a DevOps research question that the current data cannot fully answer: what kinds of review, testing, and coordination routines help teams absorb faster AI-assisted work?
+
+\section{Conceptual Background}
+
+\subsection{From Individual Productivity to Team Outcomes}
+
+Software development is a socio-technical system. Individual coding speed is only one part of a larger value stream that includes requirements clarification, collaboration, code review, testing, integration, deployment, monitoring, and incident response. The socio-technical congruence literature argues that productivity depends on the fit between technical dependencies and coordination patterns, not only on the efficiency of individual contributors \cite{cataldo2008stc}. An individual developer may write code faster with AI assistance, but the team may still be constrained by review queues, unclear ownership, fragmented tools, limited test automation, or weak shared understanding.
+
+Developer productivity research also cautions against single-metric interpretations. The SPACE framework conceptualizes productivity across satisfaction, performance, activity, communication/collaboration, and efficiency/flow \cite{forsgren2021space}. The DevEx literature similarly emphasizes the lived experience of developers, friction in tools and processes, and the need to combine developer feedback with system data \cite{noda2023devex}. Empirical work at Google shows that perceived productivity is shaped by factors such as code quality, technical debt, infrastructure tools, support, communication, goals, and organizational processes \cite{cheng2022google}. These streams motivate the present study's separation between individual productivity perceptions and team collaboration perceptions.
+
+Code review research is especially relevant because review is both a quality mechanism and a coordination mechanism. Bacchelli and Bird show that modern code review supports not only defect detection but also knowledge transfer, team awareness, and alternative solution discovery \cite{bacchelli2013review}. If AI increases the speed or volume of code generation without equivalent improvements in review understanding, verification, and shared awareness, then individual productivity gains may fail to translate into team-level collaboration gains.
+
+Recent industry and community evidence points to the same tension in AI-assisted development. The 2025 Stack Overflow Developer Survey reports widespread AI-tool adoption but also limited trust in AI output and substantial frustration with AI solutions that are ``almost right, but not quite'' \cite{stackoverflow2025,stackoverflow2025ai}. GitLab describes a related ``AI Paradox,'' in which faster code generation creates new bottlenecks in review, validation, governance, and platform coordination \cite{gitlab2025aiparadox}. DORA 2025 similarly treats AI as part of a larger software delivery system rather than a standalone productivity intervention \cite{dora2025}.
+
+\subsection{Defining the AI Productivity Translation Gap}
+
+In this paper, the AI productivity translation gap is defined as:
+
+\begin{equation}
+    Gap_i = ProductivityScore_i - CollaborationImpact_i
+\end{equation}
+
+\noindent where $ProductivityScore_i$ is the respondent-level mean of three AI-agent impact items: increased productivity, reduced time spent on specific development tasks, and automated repetitive tasks. $CollaborationImpact_i$ is the respondent's agreement that AI agents improved collaboration within the team. Both components are measured on a five-point Likert scale, where 1 indicates strong disagreement and 5 indicates strong agreement.
+
+This definition is useful for three reasons. First, it separates individual and team-level outcomes. Second, it uses items from the same survey matrix and the same respondent, enabling paired comparisons. Third, it supports an applied DevOps interpretation: when the gap is large, the problem may not be that AI is useless, but that the team's delivery system cannot fully absorb the new individual-level speed.
+
+\subsection{Research Questions}
+
+The study addresses three research questions:
+
+\begin{enumerate}
+    \item RQ1: Among respondents using AI agents at work, are individual productivity gains higher than perceived team collaboration gains?
+    \item RQ2: How common are wide-gap cases, where AI agents are perceived as individually productive but not team-collaborative?
+    \item RQ3: Which factors are associated with a wider AI productivity translation gap?
+\end{enumerate}
+
+\section{Data and Methods}
+
+\subsection{Data Source}
+
+The study uses public data from the 2025 Stack Overflow Developer Survey. The raw dataset contains 49,191 responses and 172 columns. Since the AI-agent impact questions are relevant only to respondents using AI agents, the main analytical sample is restricted to 9,875 respondents who reported using AI agents at work daily, weekly, or monthly/infrequently. The main gap-analysis sample then requires all three individual productivity items and the collaboration item to be observed, resulting in 8,652 strict complete cases.
+
+The raw AI-agent impact matrix stores answers in agreement-level columns. For example, a respondent's selected statements may appear under ``somewhat agree'' or ``strongly agree.'' The analysis script reconstructs each statement as a separate Likert variable from 1 to 5, where 1 is strongly disagree and 5 is strongly agree. In pseudocode, for each impact statement $s$, the script searches the five agreement-level matrix columns; if $s$ appears in the strongly disagree column, the reconstructed item equals 1; if it appears in the somewhat disagree column, it equals 2; neutral equals 3; somewhat agree equals 4; and strongly agree equals 5. Respondents without a reconstructed score for a required item are excluded from strict complete-case analyses.
+
+\begin{table}[H]
+\centering
+\caption{Sample Construction and Screening Criteria}
+\label{tab:sample}
+\small
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+\textbf{Screening criterion} & \textbf{N} & \textbf{Excluded vs. agent users} \\
+\midrule
+Raw survey responses & 49,191 & -- \\
+AI-agent users at work & 9,875 & 0 \\
+Complete all three individual productivity items & 8,724 & 1,151 \\
+Complete collaboration impact item & 8,720 & 1,155 \\
+Strict complete gap cases & 8,652 & 1,223 \\
+Lenient gap cases in earlier draft & 8,716 & 1,159 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The earlier lenient construction averaged available productivity items with missing values skipped. This affected 64 cases. The final analysis uses the stricter definition requiring all three productivity items; the substantive results are unchanged.
+
+\subsection{Measures}
+
+\begin{table}[H]
+\centering
+\caption{Main Variables}
+\label{tab:variables}
+\begin{tabularx}{\textwidth}{p{0.25\textwidth}X p{0.22\textwidth}}
+\toprule
+\textbf{Construct} & \textbf{Operationalization} & \textbf{Role} \\
+\midrule
+Productivity score & Mean of three items: AI agents increased productivity, reduced time spent on specific development tasks, and helped automate repetitive tasks. & Individual outcome \\
+Collaboration impact & Agreement that AI agents improved collaboration within the respondent's team. & Team-level proxy outcome \\
+Gap score & Productivity score minus collaboration impact. & Main dependent variable \\
+Wide-gap & Equals 1 if productivity score $\geq 4$ and collaboration impact $\leq 3$. & Binary dependent variable \\
+Tool\_6plus & Equals 1 if the respondent used six or more work tools/platforms in their primary role. & Toolchain complexity proxy \\
+AI trust score & Trust in the accuracy of AI-tool output, coded from 1 to 5. & AI trust predictor \\
+AI frustration & Binary indicators for almost-right AI solutions, time-consuming debugging, reduced confidence, and difficulty understanding AI-generated code. & AI-use friction predictors \\
+Extended workflow proxies & Organization size, remote/hybrid work, cloud-container-IaC tool count, collaboration/documentation tool count, AI friction on Stack Overflow, and AI-agent observability/security tooling. & Robustness controls \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The wide-gap threshold is intentionally simple. A productivity score of 4 or higher means the respondent is, on average, at least somewhat agreeing that AI agents help their own work. A collaboration score of 3 or lower means the respondent is neutral or negative about team collaboration improvement. I use this cutoff not because it is the only possible threshold, but because it separates the practical case that motivated the paper: ``AI helps me, but I do not see it helping my team collaborate.''
+
+\subsection{Construct Validity}
+
+The most important construct-validity limitation is that the team-level side of the gap is measured with a single survey item: whether AI agents improved collaboration within the respondent's team. This item is a narrow proxy for perceived team-level impact. It does not directly measure software delivery performance, code-review throughput, test coverage, deployment frequency, change failure rate, lead time, traceability, or governance quality. Therefore, the empirical construct in this paper should be read as a gap between \textit{perceived individual productivity} and \textit{perceived team collaboration impact}, not as a direct measure of team delivery performance.
+
+The collaboration item is still useful for this study because collaboration is one dimension of developer productivity frameworks such as SPACE and one socio-technical mechanism through which individual work becomes team output \cite{forsgren2021space,cataldo2008stc}. However, the item is intentionally treated as a proxy. The paper uses delivery-performance language only when discussing theoretical implications and future research. A stronger test of delivery capability would require objective software delivery measures such as lead time, deployment frequency, change failure rate, mean time to restore, review-cycle duration, and merge-request throughput.
+
+\subsection{Analytical Strategy}
+
+The analysis proceeds in four steps. First, it reports descriptive statistics for AI-agent impact items. Second, it conducts paired comparisons between individual productivity measures and collaboration impact. Third, it estimates ordinary least squares (OLS) models with HC1 robust standard errors for the continuous gap score. Fourth, it performs robustness checks using alternative gap definitions, stricter wide-gap definitions, and restricted samples.
+
+The main regression model is:
+
+\begin{equation}
+Gap_i = \beta_0 + \beta_1 Toolchain_i + \beta_2 AITrust_i + \beta_3 AIFrustration_i + \beta_4 AgentFrequency_i + \beta_5 Controls_i + \epsilon_i
+\end{equation}
+
+\noindent The models are associational rather than causal because the survey is cross-sectional.
+
+\section{Results}
+
+\subsection{Descriptive Patterns}
+
+\begin{table}[H]
+\centering
+\caption{Descriptive Statistics for AI-Agent Impact Items}
+\label{tab:descriptive}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Impact item} & \textbf{N} & \textbf{Mean} & \textbf{Agree (\%)} & \textbf{Disagree (\%)} \\
+\midrule
+Increased productivity & 8,908 & 3.98 & 75.8 & 8.0 \\
+Reduced time on tasks & 8,787 & 3.96 & 75.4 & 9.7 \\
+Automated repetitive tasks & 8,821 & 3.89 & 70.0 & 11.0 \\
+Improved team collaboration & 8,720 & 2.70 & 20.7 & 39.6 \\
+Improved code quality & 8,810 & 3.17 & 41.6 & 28.0 \\
+Accelerated learning & 8,796 & 3.80 & 67.8 & 13.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The descriptive pattern is clear, and the size of the difference is larger than I expected before reconstructing the matrix items. While 75.8\% of AI-agent users agree that agents increased productivity, only 20.7\% agree that agents improved collaboration within their team. Conversely, 39.6\% disagree that agents improved collaboration, much higher than the disagreement rates for the core individual productivity items.
+
+\subsection{Measuring the Translation Gap}
+
+\begin{table}[H]
+\centering
+\caption{AI Productivity Translation Gap Summary}
+\label{tab:gap}
+\begin{tabular}{lr}
+\toprule
+\textbf{Indicator} & \textbf{Value} \\
+\midrule
+Complete gap-analysis cases & 8,652 \\
+Mean productivity score & 3.94 \\
+Mean collaboration impact & 2.70 \\
+Mean gap score & 1.25 \\
+Median gap score & 1.33 \\
+Positive gap cases & 79.1\% \\
+Wide-gap cases & 43.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mean gap is 1.25 Likert points. This means that, within the same respondent, individual productivity evaluations are more than one Likert point higher than team-collaboration evaluations on average. Nearly four in five complete cases have a positive gap, and 43.6\% meet the wide-gap definition.
+
+\subsection{Paired Comparisons}
+
+\begin{table}[H]
+\centering
+\caption{Paired Comparisons Between Productivity and Collaboration}
+\label{tab:paired}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Comparison} & \textbf{N} & \textbf{Left mean} & \textbf{Right mean} & \textbf{Diff.} & \textbf{$d_z$} & \textbf{z} \\
+\midrule
+Productivity score minus collaboration & 8,652 & 3.94 & 2.70 & 1.25 & 1.17 & 108.99 \\
+Time reduction minus collaboration & 8,652 & 3.96 & 2.70 & 1.27 & 1.06 & 98.41 \\
+Automation minus collaboration & 8,652 & 3.89 & 2.70 & 1.19 & 0.96 & 88.84 \\
+Productivity item minus collaboration & 8,652 & 3.98 & 2.70 & 1.29 & 1.10 & 102.63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All paired comparisons are statistically significant at $p < 0.001$. Because the sample is large, the standardized paired effect size is more informative than the p-value alone. Cohen's $d_z$ ranges from 0.96 to 1.17, indicating a large within-respondent difference. The result supports RQ1 in a perceived-outcome sense: the same respondents evaluate AI agents much more positively for individual productivity than for team collaboration.
+
+\subsection{Regression Results}
+
+\begin{table}[H]
+\centering
+\caption{OLS Regression Predicting Gap Score}
+\label{tab:regression}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Predictor} & \textbf{Coef.} & \textbf{Robust SE} & \textbf{p-value} & \textbf{Model} \\
+\midrule
+Uses 6+ work tools & 0.060 & 0.028 & 0.031 & M1 \\
+AI trust score & -0.070 & 0.014 & $<0.001$ & M1 \\
+Almost-right AI solutions & 0.153 & 0.033 & $<0.001$ & M1 \\
+Debugging AI code is time-consuming & 0.057 & 0.029 & 0.045 & M1 \\
+Professional developer & 0.193 & 0.039 & $<0.001$ & M1 \\
+Uses AI agents daily & 0.259 & 0.034 & $<0.001$ & M1 \\
+Uses AI agents weekly & 0.178 & 0.036 & $<0.001$ & M1 \\
+\midrule
+Uses AI agents daily & 0.241 & 0.042 & $<0.001$ & M5 \\
+Almost-right AI solutions & 0.108 & 0.040 & 0.007 & M5 \\
+Platform tool count & 0.010 & 0.005 & 0.023 & M5 \\
+Agent observability/security tools & -0.127 & 0.035 & $<0.001$ & M5 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\footnotesize Notes: M1 is the baseline gap-score model, $n=5,775$, $R^2=0.025$. M5 is the extended-controls model, $n=4,216$, $R^2=0.032$. Robust HC1 standard errors are used.
+\end{flushleft}
+\end{table}
+
+The baseline model suggests that the gap is wider among respondents who use AI agents daily or weekly, report almost-right AI solutions, and work in more complex tool environments. The positive coefficient for daily AI-agent use is one of the larger associations in the model and is non-trivial relative to the five-point gap scale, although the model's overall explanatory power remains low.
+
+The extended model adds organization size, remote/hybrid status, cloud-container-IaC tool count, collaboration/documentation tool count, AI friction, AI-agent observability/security tooling, and whether AI is used for testing/review/deployment work. The core pattern remains. Daily AI-agent use and almost-right AI solutions remain positively associated with the gap. Platform tool count is also positively associated with the gap, suggesting that more complex cloud/container/IaC environments may make perceived AI productivity harder to translate into perceived team collaboration. The negative coefficient for AI-agent observability/security tooling suggests that monitoring and governance practices may be associated with smaller gaps, although the cross-sectional data cannot establish causality.
+
+The $R^2$ values are low: 0.025 in the baseline model and 0.032 in the extended model. This does not invalidate the descriptive gap or the paired comparisons, but it means the regression predictors explain only a small share of respondent-level variation. Given the large sample, small associations can be statistically significant. Therefore, the regression results should be interpreted as modest associations rather than strong explanatory or predictive models.
+
+As a robustness check for the binary wide-gap outcome, the analysis also estimates a logistic regression using the extended specification. Daily AI-agent use is associated with higher odds of being a wide-gap case (odds ratio = 2.36, $p < 0.001$), and almost-right AI solutions are also associated with higher odds (odds ratio = 1.34, $p < 0.001$). The logistic model's McFadden pseudo-$R^2$ is 0.048, reinforcing the same conclusion: the direction of selected associations is stable, but explanatory power remains limited.
+
+\subsection{Group Comparisons}
+
+\begin{table}[H]
+\centering
+\caption{Selected Group Comparisons}
+\label{tab:groups}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Group} & \textbf{Gap: yes} & \textbf{Gap: no} & \textbf{Wide-gap: yes} & \textbf{Wide-gap: no} \\
+\midrule
+Uses 6+ work tools & 1.31 & 1.22 & 46.2\% & 42.1\% \\
+Uses 6+ cloud/container/build/IaC tools & 1.34 & 1.21 & 47.1\% & 41.2\% \\
+Uses 3+ collaboration/documentation tools & 1.31 & 1.21 & 45.8\% & 41.7\% \\
+Remote, hybrid, or flexible work & 1.29 & 1.19 & 44.0\% & 41.9\% \\
+Almost-right AI solutions & 1.32 & 1.02 & 46.7\% & 34.2\% \\
+Uses AI agents daily & 1.30 & 1.20 & 51.3\% & 37.1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Group comparisons reinforce the regression results. Respondents in more tool-intensive environments tend to show larger gaps. The largest descriptive difference is associated with almost-right AI solutions: respondents who report this frustration have a mean gap of 1.32, compared with 1.02 among those who do not.
+
+\subsection{Robustness Checks}
+
+\begin{table}[H]
+\centering
+\caption{Robustness Checks Across Samples and Alternative Gap Measures}
+\label{tab:robustness}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Check} & \textbf{N} & \textbf{Gap} & \textbf{Wide} & \textbf{Strict wide} & \textbf{Prod. item} & \textbf{Time} & \textbf{Automation} \\
+\midrule
+Main complete cases & 8,652 & 1.25 & 43.6\% & 17.6\% & 1.29 & 1.27 & 1.19 \\
+Professional developers only & 6,988 & 1.30 & 45.0\% & 18.8\% & 1.34 & 1.32 & 1.25 \\
+AI agents for software engineering & 7,073 & 1.31 & 46.6\% & 18.7\% & 1.35 & 1.34 & 1.24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gap is not an artifact of one operational definition. It remains positive when the sample is limited to professional developers and when the sample is limited to respondents using AI agents for software engineering. It also remains above one Likert point when productivity is measured using each of the three individual productivity items separately.
+
+\section{Discussion}
+
+\subsection{Theoretical Contribution}
+
+The main contribution is the AI productivity translation gap as a measurable construct. The measured version is intentionally narrow: it asks whether developers' individual productivity ratings move together with their team collaboration ratings. That distinction matters because software output is not created by individuals alone. It depends on coordination, review, testing, deployment, and operational feedback loops, even though those delivery mechanisms are not directly observed in the present dataset.
+
+There is also a small methodological contribution. Rather than relying only on aggregate dashboard percentages, the paper reconstructs Likert items from the raw matrix fields and compares individual and team-level ratings within the same respondent.
+
+\subsection{Practical Implications}
+
+Organizations should be careful about evaluating AI coding assistants only through individual productivity or code-generation speed. Teams may also need to watch review time, number of review cycles, defect leakage, rollback frequency, lead time, knowledge-sharing quality, and incident response. When AI outputs are often almost right but not quite, the time saved by one developer can reappear as verification work for someone else.
+
+The toolchain result points in the same direction. Fragmented or complex tool environments may make it harder for individual AI speed to become smoother team work. Before scaling agentic AI, teams may need stronger integration across review, testing, documentation, and deployment routines. AI-agent observability and security tools may matter because they give teams some visibility into AI-generated work across the lifecycle.
+
+\subsection{Implications for DevOps Research}
+
+The Stack Overflow 2025 dataset does not contain a full DevOps maturity scale, so this paper does not test DevOps maturity as a moderator or directly measure delivery performance. Still, the results make a DevOps follow-up worth doing. If the productivity-collaboration gap partly reflects unmeasured review, testing, deployment, traceability, and platform-integration constraints, then DevOps maturity is a plausible capability that may reduce the gap. That is a hypothesis for the next study, not a conclusion from this one.
+
+\section{Limitations and Future Research}
+
+Several limitations are mitigated in the present design. First, the study uses strict complete cases for the three productivity items and the collaboration item. Second, it uses multiple gap definitions, including a composite productivity score, individual productivity items, wide-gap, and strict wide-gap. Third, the results are checked in restricted samples of professional developers and software-engineering AI-agent users. Fourth, missing AI-frustration responses are treated as missing rather than as absence of frustration. Fifth, the extended model adds proxies for organizational size, remote/hybrid work, cloud-container-IaC tooling, collaboration/documentation tools, AI friction, and AI-agent observability/security.
+
+Nevertheless, three limitations cannot be fully removed with the Stack Overflow 2025 dataset. First, construct validity is limited because the team-level side of the gap is represented by a single perceived collaboration item. Collaboration is relevant to team productivity, but it is not the same as delivery performance. Second, the data are cross-sectional, so regression coefficients should be interpreted as associations rather than causal effects. Third, the survey does not directly measure DORA metrics such as lead time, deployment frequency, change failure rate, or mean time to restore, and it does not include a complete DevOps maturity scale. In addition, the regression models have low explanatory power, with $R^2$ values around 0.025--0.032. Therefore, the study should be interpreted as initial empirical evidence of a perceived productivity-collaboration gap, not as a final causal test of software delivery performance or DevOps maturity.
+
+The next version of this research should combine survey data with objective software delivery logs from GitLab, GitHub, Jira, and CI/CD systems. A stronger design would measure AI usage, productivity, collaboration impact, DevOps maturity, review discipline, test automation, lead time, deployment frequency, change failure rate, MTTR, merge-request cycles, and review duration. With that design, the DevOps maturity argument could finally be tested rather than inferred.
+
+\section{Conclusion}
+
+In this sample, developers rate AI agents much higher for helping their own work than for improving collaboration in their teams. Among 8,652 strict complete AI-agent users, the mean productivity score is 3.94 while the mean collaboration impact score is 2.70, producing a mean AI productivity translation gap of 1.25 Likert points. Wide-gap cases account for 43.6\% of complete cases.
+
+For managers, the harder question is not simply which AI tool to buy, but whether the team has the review, testing, and coordination routines needed to absorb faster code production. Whether this perceived gap also shows up in lead time, deployment frequency, change failure rate, or review-cycle data remains an open question.
+
+\section*{Data and Code Availability}
+
+The analysis code and replication materials for this manuscript are publicly available on GitHub at \url{https://github.com/xina99999/article_manuscript}. The repository contains the analysis script, exported result tables, and reproduction notes. The raw Stack Overflow Developer Survey 2025 data should be obtained separately from the public survey source cited below.
+
+\begin{thebibliography}{99}
+
+\bibitem{bacchelli2013review}
+Bacchelli, A., \& Bird, C. (2013). Expectations, outcomes, and challenges of modern code review. \textit{Proceedings of the 35th International Conference on Software Engineering}, 712--721. \url{https://doi.org/10.1109/ICSE.2013.6606617}
+
+\bibitem{cataldo2008stc}
+Cataldo, M., Herbsleb, J. D., \& Carley, K. M. (2008). Socio-technical congruence: A framework for assessing the impact of technical and work dependencies on software development productivity. \textit{Proceedings of the Second ACM-IEEE International Symposium on Empirical Software Engineering and Measurement}. \url{https://doi.org/10.1145/1414004.1414008}
+
+\bibitem{cheng2022google}
+Cheng, L., Murphy-Hill, E. R., Canning, M., Jaspan, C., Green, C., Dolan, A. M. K., Zhang, N., \& Kammer, E. (2022). What improves developer productivity at Google? Code quality. \textit{Proceedings of the 30th ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering}. Retrieved from \url{https://research.google/pubs/what-improves-developer-productivity-at-google-code-quality/}
+
+\bibitem{forsgren2018accelerate}
+Forsgren, N., Humble, J., \& Kim, G. (2018). \textit{Accelerate: The Science of Lean Software and DevOps}. IT Revolution Press.
+
+\bibitem{forsgren2021space}
+Forsgren, N., Storey, M.-A., Maddila, C., Zimmermann, T., Houck, B., \& Butler, J. (2021). The SPACE of developer productivity: There's more to it than you think. \textit{Communications of the ACM}, 64(6), 46--53. \url{https://doi.org/10.1145/3453928}
+
+\bibitem{noda2023devex}
+Noda, A., Storey, M.-A., Forsgren, N., \& Greiler, M. (2023). DevEx: What actually drives productivity. \textit{ACM Queue}, 21(2), 35--53. \url{https://doi.org/10.1145/3595878}
+
+\bibitem{stackoverflow2025}
+Stack Overflow. (2025). \textit{Stack Overflow Developer Survey 2025}. Retrieved from \url{https://survey.stackoverflow.co/2025/}
+
+\bibitem{stackoverflow2025ai}
+Stack Overflow. (2025). \textit{AI section: Stack Overflow Developer Survey 2025}. Retrieved from \url{https://survey.stackoverflow.co/2025/ai}
+
+\bibitem{stackoverflow2025work}
+Stack Overflow. (2025). \textit{Work section: Stack Overflow Developer Survey 2025}. Retrieved from \url{https://survey.stackoverflow.co/2025/work}
+
+\bibitem{kaggle2025}
+Aliaslam25. (2025). \textit{Stack Overflow Developer Survey 2025 public data mirror}. Kaggle. Retrieved from \url{https://www.kaggle.com/datasets/aliaslam25/stack-overflow-developer-survey-2025}
+
+\bibitem{dora2025}
+Google Cloud. (2025). \textit{How are developers using AI? Inside Google's 2025 DORA report}. Retrieved from \url{https://blog.google/innovation-and-ai/technology/developers-tools/dora-report-2025/}
+
+\bibitem{gitlab2025aiparadox}
+GitLab. (2025). \textit{GitLab Survey Reveals the AI Paradox, Faster Coding Creates New Bottlenecks Requiring Platform Solutions}. Retrieved from \url{https://ir.gitlab.com/news/news-details/2025/GitLab-Survey-Reveals-the-AI-Paradox-Faster-Coding-Creates-New-Bottlenecks-Requiring-Platform-Solutions/default.aspx}
+
+\bibitem{gitlab2026accountability}
+GitLab. (2026). \textit{The 2026 AI Accountability Report}. Retrieved from \url{https://about.gitlab.com/resources/ai-accountability-survey-2026/}
+
+\bibitem{devopsvietnam2026}
+DevOps Vietnam. (2026). \textit{State of DevOps Vietnam 2026}. Retrieved from \url{https://devops.vn/state-of-devops-vietnam-2026/}
+
+\end{thebibliography}
+
+\appendix
+\section{Replication Materials}
+
+The analysis can be reproduced with the public Stack Overflow 2025 survey data and the replication files supplied with this manuscript:
+
+\begin{itemize}
+    \item Raw survey data: \texttt{survey\_results\_public.csv}
+    \item Survey schema: \texttt{survey\_results\_schema.csv}
+    \item Analysis script: \texttt{analysis\_ai\_gap\_so2025.py}
+    \item Derived output tables: \texttt{descriptive\_likert.csv}, \texttt{gap\_summary.csv}, \texttt{paired\_tests.csv}, \texttt{regression\_results.csv}, \texttt{robustness\_checks.csv}, and \texttt{logistic\_results.csv}
+\end{itemize}
+
+The script parses the AI-agent impact matrix into Likert variables, constructs the productivity score, computes the gap score and wide-gap indicators, runs paired comparisons, estimates OLS models with HC1 robust standard errors, and exports the tables used in the manuscript. The raw public survey file is large, so it may be distributed separately from the smaller replication archive.
+
+\section{Data Preparation}
+
+The final version uses a strict productivity score. A respondent must have reconstructed Likert scores for all three individual productivity items: increased productivity, reduced time on development tasks, and automated repetitive tasks. The previous draft used a lenient mean with missing productivity items skipped; this produced 8,716 gap cases. The strict rule produces 8,652 cases, removing 64 partially observed cases while leaving the substantive gap unchanged.
+
+For multi-select AI-frustration variables, missing values are treated as missing rather than as absence of frustration. In the strict complete-gap sample, 99 respondents lack an AIFrustration response; these cases are excluded from regression models that include frustration indicators. This is why the regression sample is smaller than the descriptive gap sample.
+
+For the binary wide-gap outcome, the main text reports an OLS linear probability model only as an interpretable robustness model. A logistic regression with the extended covariate set is also estimated in \texttt{logistic\_results.csv}; it yields the same directional pattern for daily AI-agent use and almost-right AI solutions. The paper therefore interprets the binary models cautiously and emphasizes the descriptive gap and paired effect sizes.
+
+\end{document}

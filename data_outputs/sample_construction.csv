@@ -1,0 +1,7 @@
+screening_criterion,n_satisfying_criterion,excluded_relative_to_ai_agent_users
+Raw survey responses,49191,
+AI-agent users at work,9875,0.0
+Complete all three individual productivity items,8724,1151.0
+Complete collaboration impact item,8720,1155.0
+Strict complete gap cases,8652,1223.0
+Lenient gap cases used before strict correction,8716,1159.0

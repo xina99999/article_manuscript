@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Office temporary lock files
+~$*
+
+# Raw public survey files are downloaded separately.
+data/*.csv
+data/*.zip
+data/raw/
+
+# Local render/build artifacts
+rendered*/
+*_rendered/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
